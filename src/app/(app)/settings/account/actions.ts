@@ -1,0 +1,25 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { requireUser, getMyBusiness } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { deleteAccount } from "@/lib/account/delete";
+import { formString } from "@/lib/validation/common";
+import type { FormState } from "@/lib/form-state";
+
+export async function deleteMyAccount(_prev: FormState, fd: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const business = await getMyBusiness();
+  const expected = business?.name ?? "ลบบัญชี";
+  if (formString(fd, "confirm").trim() !== expected) {
+    return { errors: { confirm: `พิมพ์ "${expected}" ให้ตรงเพื่อยืนยัน` } };
+  }
+  try {
+    await deleteAccount(user.id, business?.id ?? null);
+  } catch {
+    return { message: "ลบบัญชีไม่สำเร็จ ลองใหม่อีกครั้ง หรือติดต่อเรา" };
+  }
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/login?deleted=1");
+}

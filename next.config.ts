@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
     "/documents/[id]/pdf": ["./src/lib/pdf/fonts/**"],
     "/p/[token]/pdf": ["./src/lib/pdf/fonts/**"],
     "/reports/pdf": ["./src/lib/pdf/fonts/**"],
+    "/opengraph-image": ["./src/lib/pdf/fonts/**"],
   },
   async headers() {
     return [

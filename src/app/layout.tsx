@@ -10,9 +10,22 @@ const notoThai = Noto_Sans_Thai({
   display: "swap",
 });
 
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   description: APP_TAGLINE,
+  applicationName: APP_NAME,
+  openGraph: {
+    type: "website",
+    locale: "th_TH",
+    siteName: APP_NAME,
+    title: APP_NAME,
+    description: APP_TAGLINE,
+  },
+  twitter: { card: "summary_large_image" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {

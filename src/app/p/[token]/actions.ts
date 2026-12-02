@@ -1,5 +1,9 @@
 "use server";
 
+import { after } from "next/server";
+import { publicEnv } from "@/lib/env";
+import { notifyOwner } from "@/lib/email/notify";
+import { slipSubmittedEmail } from "@/lib/email/templates";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -73,7 +77,7 @@ export async function submitSlip(_prev: SlipState, fd: FormData): Promise<SlipSt
   const admin = createAdminClient();
   const { data: doc } = await admin
     .from("documents")
-    .select("id, business_id, type, status, amount_due_satang")
+    .select("id, business_id, type, status, amount_due_satang, number")
     .eq("public_token", token)
     .eq("public_enabled", true)
     .maybeSingle();
@@ -114,6 +118,18 @@ export async function submitSlip(_prev: SlipState, fd: FormData): Promise<SlipSt
     action: "slip_submitted",
     details: { payment_id: payment.id, amount_satang: amount },
   });
+
+  // แจ้งเจ้าของร้านทางอีเมลหลังตอบลูกค้าแล้ว (ไม่ทำให้ลูกค้ารอ)
+  after(() =>
+    notifyOwner(doc.business_id, (businessName) =>
+      slipSubmittedEmail({
+        businessName,
+        documentNumber: doc.number,
+        amountSatang: amount!,
+        url: `${publicEnv.siteUrl()}/documents/${doc.id}`,
+      }),
+    ),
+  );
 
   return { ok: true };
 }

@@ -1,4 +1,7 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
+import { notifyOwner } from "@/lib/email/notify";
+import { paymentFailedEmail } from "@/lib/email/templates";
+import { publicEnv } from "@/lib/env";
 import { getStripe } from "@/lib/billing/stripe";
 import { processStripeEvent } from "@/lib/billing/webhook";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -23,6 +26,14 @@ export async function POST(req: NextRequest) {
     const result = await processStripeEvent(event, {
       admin: createAdminClient(),
       retrieveSubscription: (id) => stripe.subscriptions.retrieve(id),
+      onPaymentFailed: (businessId) =>
+        after(() =>
+          notifyOwner(
+            businessId,
+            (businessName) => paymentFailedEmail({ businessName, url: `${publicEnv.siteUrl()}/settings/billing` }),
+            { kind: "payment_failed", ref: event.id },
+          ),
+        ),
     });
     return NextResponse.json({ received: true, result });
   } catch (e) {

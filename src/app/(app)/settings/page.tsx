@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ChevronRight, ListPlus, Receipt, LogOut, Pencil, Sparkles } from "lucide-react";
+import { ChevronRight, ListPlus, Receipt, LogOut, Pencil, ShieldCheck, Sparkles } from "lucide-react";
 import { Alert, Card, PageSkeleton } from "@/components/ui/card";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { PromptPayQr } from "@/components/promptpay-qr";
@@ -60,6 +60,15 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/settings">
         <span className="flex-1">
           แพ็กเกจ: <strong>{plan.name}</strong>
         </span>
+        <ChevronRight aria-hidden size={20} className="text-muted" />
+      </Link>
+
+      <Link
+        href="/settings/account"
+        className="flex min-h-14 items-center gap-3 rounded-2xl border border-border bg-surface px-4 font-medium hover:bg-surface-muted"
+      >
+        <ShieldCheck aria-hidden className="text-primary" size={22} />
+        <span className="flex-1">บัญชีและข้อมูลส่วนตัว (ส่งออก/ลบข้อมูล)</span>
         <ChevronRight aria-hidden size={20} className="text-muted" />
       </Link>
 
