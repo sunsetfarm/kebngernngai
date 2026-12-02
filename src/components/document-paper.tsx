@@ -7,8 +7,18 @@ import { formatThaiDate } from "@/lib/date-th";
 import { formatPromptPayId } from "@/lib/thai-id";
 
 /** หน้าตาเอกสารบนจอ (ข้อมูลชุดเดียวกับ PDF) */
-export function DocumentPaper({ doc, business }: { doc: DocumentDetail; business: Business }) {
-  const showQr = doc.type === "invoice" && business.promptpay_id && doc.amount_due_satang > 0;
+export function DocumentPaper({
+  doc,
+  business,
+  qrAmountSatang = doc.amount_due_satang,
+}: {
+  doc: DocumentDetail;
+  business: Business;
+  /** ยอดใน QR (ค่าเริ่มต้น = ยอดที่ต้องโอนทั้งหมด หน้าลูกค้าใช้ยอดคงค้าง) */
+  qrAmountSatang?: number;
+}) {
+  const showQr =
+    doc.type === "invoice" && doc.status !== "cancelled" && doc.status !== "paid" && business.promptpay_id && qrAmountSatang > 0;
   return (
     <article className="space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-sm" aria-label={`${DOCUMENT_TYPE_LABEL[doc.type]} ${doc.number}`}>
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
@@ -104,7 +114,7 @@ export function DocumentPaper({ doc, business }: { doc: DocumentDetail; business
       {showQr ? (
         <div className="flex flex-col items-center gap-2 border-t border-border pt-4">
           <p className="font-semibold">สแกนจ่ายด้วยแอปธนาคาร</p>
-          <PromptPayQr promptPayId={business.promptpay_id!} amountSatang={doc.amount_due_satang} accountName={business.name} size={200} />
+          <PromptPayQr promptPayId={business.promptpay_id!} amountSatang={qrAmountSatang} accountName={business.name} size={200} />
           <p className="text-sm text-muted">พร้อมเพย์ {formatPromptPayId(business.promptpay_id!)}</p>
         </div>
       ) : null}
