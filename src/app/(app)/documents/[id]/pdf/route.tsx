@@ -4,7 +4,8 @@ import { getCurrentUser, getMyBusiness } from "@/lib/auth";
 import { getDocument } from "@/lib/data/documents";
 import { createClient } from "@/lib/supabase/server";
 import { uuidSchema } from "@/lib/validation/common";
-import { getPlan } from "@/config/plans";
+import { effectivePlan } from "@/lib/billing/plan";
+import { getMySubscription } from "@/lib/billing/subscription";
 import { loadLogo } from "@/lib/pdf/logo";
 import { DocumentPdf } from "@/lib/pdf/document-pdf";
 import { registerPdfFonts } from "@/lib/pdf/fonts";
@@ -19,12 +20,11 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/documents/[id]/
   if (!business || !doc) return new NextResponse("ไม่พบเอกสาร", { status: 404 });
 
   const supabase = await createClient();
-  const { data: sub } = await supabase.from("subscriptions").select("plan").maybeSingle();
-  const plan = getPlan(sub?.plan);
+  const plan = effectivePlan(await getMySubscription());
 
   registerPdfFonts();
   const pdf = await renderToBuffer(
-    <DocumentPdf doc={doc} business={business} logo={await loadLogo(supabase, business.logo_path)} watermark={plan.limits.pdfWatermark} />,
+    <DocumentPdf doc={doc} business={business} logo={plan.limits.customBranding ? await loadLogo(supabase, business.logo_path) : null} watermark={plan.limits.pdfWatermark} />,
   );
 
   return new NextResponse(new Uint8Array(pdf), {

@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { signUpAndOnboard } from "./helpers";
+import { setPlan, signUpAndOnboard } from "./helpers";
 
 test("แดชบอร์ดบอกใครค้าง + ทวงเงิน 3 โทน + รายงานภาษี CSV/PDF", async ({ page, context }) => {
-  await signUpAndOnboard(page, "ร้านแดชบอร์ด");
+  const email = await signUpAndOnboard(page, "ร้านแดชบอร์ด");
   await expect(page.getByText("ตอนนี้ไม่มีใครค้างจ่าย")).toBeVisible();
 
   // ลูกค้า + ใบแจ้งหนี้ 2,000 หัก ณ ที่จ่าย 3% -> ยอดโอน 1,940
@@ -68,6 +68,12 @@ test("แดชบอร์ดบอกใครค้าง + ทวงเง�
   await page.goto(docUrl);
   await page.getByText("ประวัติเอกสาร").click();
   await expect(page.getByText("คุณคัดลอกข้อความทวงเงิน")).toBeVisible();
+
+  // รายงานภาษีเป็นฟีเจอร์ Pro
+  await page.goto("/reports");
+  await expect(page.getByText("ใช้ได้ในแพ็กเกจ Pro")).toBeVisible();
+  expect((await page.request.get("/reports/csv")).status()).toBe(403);
+  await setPlan(email, "pro", { days: 30, method: "card" });
 
   // รายงานภาษี: 940 เงินเข้า = รายได้ก่อนหัก 969.07 หัก 29.07 (ตามสัดส่วน)
   await page.goto("/reports");

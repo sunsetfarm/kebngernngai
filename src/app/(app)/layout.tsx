@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AppLogo } from "@/components/layout/logo";
 import { Suspense } from "react";
 import { BottomNav, NavList } from "@/components/layout/bottom-nav";
+import { BillingBanner } from "@/components/billing-banner";
 
 /**
  * โครงหน้าภายในแอป: มือถือใช้แถบเมนูล่าง จอใหญ่ใช้เมนูด้านซ้าย
@@ -26,6 +27,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         </Suspense>
       </aside>
       <main id="main" className="mx-auto w-full max-w-2xl flex-1 px-4 pb-28 pt-5 md:pb-10 md:pt-8">
+        <Suspense fallback={null}>
+          <BillingBanner />
+        </Suspense>
         {children}
       </main>
       <div className="md:hidden">
