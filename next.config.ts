@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/documents/[id]/pdf": ["./src/lib/pdf/fonts/**"],
     "/p/[token]/pdf": ["./src/lib/pdf/fonts/**"],
+    "/reports/pdf": ["./src/lib/pdf/fonts/**"],
   },
   async headers() {
     return [
