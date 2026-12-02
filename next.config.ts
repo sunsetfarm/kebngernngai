@@ -14,9 +14,20 @@ const nextConfig: NextConfig = {
   // ฟอนต์ไทยสำหรับ PDF ต้องถูก bundle ไปกับ function บน Vercel
   outputFileTracingIncludes: {
     "/documents/[id]/pdf": ["./src/lib/pdf/fonts/**"],
+    "/p/[token]/pdf": ["./src/lib/pdf/fonts/**"],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // ลิงก์เอกสารมี token ลับ: ห้ามส่ง URL ต่อไปเว็บอื่นทาง Referer และห้าม index
+      {
+        source: "/p/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+    ];
   },
   /* config options here */
   cacheComponents: true,
