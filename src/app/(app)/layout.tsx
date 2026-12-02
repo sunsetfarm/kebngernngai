@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AppLogo } from "@/components/layout/logo";
-import { BottomNav } from "@/components/layout/bottom-nav";
+import { Suspense } from "react";
+import { BottomNav, NavList } from "@/components/layout/bottom-nav";
 
 /**
  * โครงหน้าภายในแอป: มือถือใช้แถบเมนูล่าง จอใหญ่ใช้เมนูด้านซ้าย
@@ -20,13 +21,17 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <Link href="/dashboard" className="block px-2">
           <AppLogo />
         </Link>
-        <BottomNav />
+        <Suspense fallback={<NavList pathname="" />}>
+          <BottomNav />
+        </Suspense>
       </aside>
       <main id="main" className="mx-auto w-full max-w-2xl flex-1 px-4 pb-28 pt-5 md:pb-10 md:pt-8">
         {children}
       </main>
       <div className="md:hidden">
-        <BottomNav />
+        <Suspense fallback={<NavList pathname="" />}>
+          <BottomNav />
+        </Suspense>
       </div>
     </div>
   );

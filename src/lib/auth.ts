@@ -34,6 +34,11 @@ export interface Business {
   address: string | null;
   tax_id: string | null;
   logo_path: string | null;
+  phone: string | null;
+  vat_registered: boolean;
+  number_prefix_quotation: string;
+  number_prefix_invoice: string;
+  number_prefix_receipt: string;
   onboarded_at: string | null;
 }
 
@@ -41,7 +46,9 @@ export async function getMyBusiness(): Promise<Business | null> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("businesses")
-    .select("id, name, kind, promptpay_id, promptpay_type, address, tax_id, logo_path, onboarded_at")
+    .select(
+      "id, name, kind, promptpay_id, promptpay_type, address, tax_id, logo_path, phone, vat_registered, number_prefix_quotation, number_prefix_invoice, number_prefix_receipt, onboarded_at",
+    )
     .maybeSingle();
   return (data as Business | null) ?? null;
 }

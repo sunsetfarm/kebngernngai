@@ -11,6 +11,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // ฟอนต์ไทยสำหรับ PDF ต้องถูก bundle ไปกับ function บน Vercel
+  outputFileTracingIncludes: {
+    "/documents/[id]/pdf": ["./src/lib/pdf/fonts/**"],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -11,8 +11,13 @@ const ITEMS = [
   { href: "/settings", label: "ตั้งค่า", icon: Settings },
 ] as const;
 
+/** เมนูที่ไฮไลต์หน้าปัจจุบัน (ต้องอยู่ใน Suspense เพราะอ่าน URL) */
 export function BottomNav() {
-  const pathname = usePathname();
+  return <NavList pathname={usePathname()} />;
+}
+
+/** เมนูแบบไม่มีไฮไลต์ ใช้เป็น fallback ระหว่างรอ URL */
+export function NavList({ pathname }: { pathname: string }) {
   return (
     <nav
       aria-label="เมนูหลัก"

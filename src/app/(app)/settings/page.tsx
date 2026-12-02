@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { LogOut } from "lucide-react";
-import { Card, PageSkeleton } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { ListPlus, LogOut, Pencil } from "lucide-react";
+import { Alert, Card, PageSkeleton } from "@/components/ui/card";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { PromptPayQr } from "@/components/promptpay-qr";
 import { requireOnboardedBusiness } from "@/lib/auth";
 import { formatPromptPayId } from "@/lib/thai-id";
@@ -12,11 +12,13 @@ export const metadata: Metadata = { title: "ตั้งค่า" };
 
 const KIND_LABEL = { seller: "พ่อค้าแม่ค้า", freelancer: "ฟรีแลนซ์" } as const;
 
-async function Settings() {
+async function Settings({ searchParams }: { searchParams: PageProps<"/settings">["searchParams"] }) {
   const { user, business } = await requireOnboardedBusiness();
+  const sp = await searchParams;
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">ตั้งค่า</h1>
+      {sp.saved === "1" ? <Alert tone="success">บันทึกข้อมูลร้านแล้ว</Alert> : null}
 
       <Card className="space-y-3">
         <h2 className="text-lg font-semibold">ข้อมูลร้าน</h2>
@@ -32,7 +34,18 @@ async function Settings() {
           <dt className="text-muted">อีเมล</dt>
           <dd>{user.email ?? "-"}</dd>
         </dl>
-        <p className="text-sm text-muted">หน้าแก้ไขข้อมูลร้านจะเปิดให้ใช้ในเฟสถัดไป</p>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+          <dt className="text-muted">จด VAT</dt>
+          <dd>{business.vat_registered ? "จด" : "ไม่จด"}</dd>
+        </dl>
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink href="/settings/business" variant="secondary">
+            <Pencil aria-hidden size={18} /> แก้ไขข้อมูลร้าน
+          </ButtonLink>
+          <ButtonLink href="/settings/templates" variant="secondary">
+            <ListPlus aria-hidden size={18} /> รายการใช้บ่อย
+          </ButtonLink>
+        </div>
       </Card>
 
       {business.promptpay_id ? (
@@ -58,10 +71,10 @@ async function Settings() {
   );
 }
 
-export default function SettingsPage() {
+export default function SettingsPage({ searchParams }: PageProps<"/settings">) {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <Settings />
+      <Settings searchParams={searchParams} />
     </Suspense>
   );
 }

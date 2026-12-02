@@ -26,3 +26,19 @@ export async function signInWithMagicLink(page: Page, email: string, next = "/da
   const link = await getMagicLink(email);
   await page.goto(link);
 }
+
+/** สมัครผู้ใช้ใหม่และทำ onboarding ให้เสร็จ */
+export async function signUpAndOnboard(page: Page, shopName = "ร้านทดสอบ") {
+  const email = `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+  await signInWithMagicLink(page, email);
+  await expect(page).toHaveURL(/\/onboarding/);
+  await page.getByLabel("ชื่อร้าน / ชื่อผู้ทำงาน").fill(shopName);
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await page.getByText("ฟรีแลนซ์", { exact: true }).click();
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await page.getByLabel("หมายเลขพร้อมเพย์").fill("0812345678");
+  await page.getByRole("button", { name: "เริ่มใช้งาน" }).click();
+  await expect(page).toHaveURL(/\/dashboard/);
+  return email;
+}
