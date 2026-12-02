@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AppLogo } from "@/components/layout/logo";
-import { Card, PageSkeleton } from "@/components/ui/card";
+import { Alert, Card, PageSkeleton } from "@/components/ui/card";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { LoginForm } from "./login-form";
 
@@ -17,7 +17,12 @@ async function LoginFormWithParams({ searchParams }: { searchParams: PageProps<"
   const sp = await searchParams;
   const next = safeNextPath(typeof sp.next === "string" ? sp.next : null);
   const error = typeof sp.error === "string" ? ERRORS[sp.error] : undefined;
-  return <LoginForm next={next} initialError={error} />;
+  return (
+    <div className="space-y-4">
+      {sp.deleted === "1" ? <Alert tone="success">ลบบัญชีและข้อมูลทั้งหมดเรียบร้อยแล้ว ขอบคุณที่เคยใช้งาน</Alert> : null}
+      <LoginForm next={next} initialError={error} />
+    </div>
+  );
 }
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {

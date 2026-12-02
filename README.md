@@ -2,23 +2,28 @@
 
 เว็บแอปสำหรับแม่ค้าออนไลน์และฟรีแลนซ์ไทย: ออกใบเสนอราคา/ใบแจ้งหนี้/ใบเสร็จ และตามเก็บเงินผ่าน PromptPay
 
-> สถานะ: **เฟส 5** (ลูกค้า, เอกสาร, คำนวณยอด/VAT/หัก ณ ที่จ่าย, PDF ไทย, QR พร้อมเพย์, ลิงก์ให้ลูกค้า, ส่งสลิป, บันทึกรับเงิน, สถานะอัตโนมัติ, ประวัติเอกสาร, แดชบอร์ด, ข้อความทวงเงิน 3 โทน, สรุปรายรับสำหรับยื่นภาษี CSV/PDF, แพ็กเกจ Free/Pro + Stripe test mode)
+> สถานะ: **ครบ 6 เฟสตามสเปก** (เอกสาร + QR พร้อมเพย์, ลิงก์ให้ลูกค้า + สลิป, แดชบอร์ด + ทวงเงิน + รายงานภาษี, แพ็กเกจ Free/Pro + Stripe test mode, landing page + SEO + อีเมลแจ้งเตือน + PDPA)
 > การตัดสินใจและเรื่องที่ต้องตรวจสอบอยู่ใน [DECISIONS.md](./DECISIONS.md)
 
 ## เทคโนโลยี
-Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage, RLS) · Zod · Vitest · Playwright
+Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage, RLS) · Stripe · @react-pdf/renderer · Resend (อีเมล) · Zod · Vitest · Playwright
 
 ## โครงสร้างโฟลเดอร์
 
 ```
 src/
   app/
-    page.tsx               หน้าแรก (ย่อ, landing เต็มอยู่ในเฟส 6)
+    page.tsx               landing page (ปัญหาที่แก้, ภาพหน้าจอ, ราคา, FAQ)
+    about/, contact/, refund/  เกี่ยวกับ / ติดต่อ / นโยบายการคืนเงิน
+    p/[token]/             หน้าเอกสารสำหรับลูกค้า (ไม่ต้อง login) + ส่งสลิป
+    api/stripe/webhook/    รับ event จาก Stripe
+    api/cron/              งานรายวัน (อีเมลเตือนแพ็กเกจใกล้หมดอายุ)
+    sitemap.ts, robots.ts, opengraph-image.tsx  SEO
     login/                 เข้าสู่ระบบ: magic link + Google
     auth/callback/         รับลิงก์จากอีเมล / Google แล้วสร้าง session
     auth/signout/          ออกจากระบบ (POST)
     onboarding/            ตั้งค่าร้าน 3 ขั้น + ตัวอย่าง QR
-    (app)/                 หน้าภายในแอป (ต้อง login): dashboard, documents, customers, settings
+    (app)/                 หน้าภายในแอป (ต้อง login): dashboard, documents, customers, reports, settings (billing, account)
     terms/, privacy/       ร่างข้อตกลงและนโยบาย
   components/              UI ใช้ซ้ำ (ปุ่ม, ช่องกรอก, การ์ด, QR, เมนู)
   config/
@@ -108,5 +113,51 @@ npm run test:e2e    # Playwright: ต้อง db:start ก่อน (จะ bui
    แล้วเปลี่ยน `"enabled": true` ใต้ `auth.external.google` ใน `supabase/config.jsonc` แล้ว `npx supabase stop && npm run db:start`
 4. บน Supabase cloud ตั้งที่ Dashboard > Authentication > Providers > Google
 
-## Deploy
-ขั้นตอน deploy ขึ้น Vercel + Supabase cloud แบบละเอียดจะเขียนในเฟส 6
+## Deploy ขึ้น Vercel + Supabase cloud (ใช้ free tier ทั้งหมด)
+
+### 1) Supabase
+1. สร้างโปรเจกต์ที่ [supabase.com](https://supabase.com) (Free) เลือก region ใกล้ไทย เช่น Singapore
+2. ส่ง schema ขึ้นไป (ในเครื่อง):
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <project-ref>
+   npx supabase db push          # apply ทุกไฟล์ใน supabase/migrations (ไม่ใส่ seed)
+   ```
+3. Authentication > URL Configuration: ตั้ง **Site URL** = `https://<โดเมน>` และเพิ่ม Redirect URL `https://<โดเมน>/auth/callback`
+4. Project Settings > API Keys: คัดลอก URL, Publishable key และ Secret key
+5. (แนะนำ) Authentication > Emails > SMTP: ใช้ SMTP ของ Resend เพื่อส่ง magic link ได้มากกว่าโควตาเริ่มต้นของ Supabase
+
+### 2) Vercel
+1. Import repo นี้ที่ [vercel.com/new](https://vercel.com/new) (Framework: Next.js ค่าเริ่มต้นใช้ได้เลย)
+2. ใส่ Environment Variables (ดูคำอธิบายใน `.env.example`):
+
+   | ตัวแปร | จำเป็น | ได้จาก |
+   |---|---|---|
+   | `NEXT_PUBLIC_SITE_URL` | ✓ | โดเมนจริง เช่น `https://kebngernngai.vercel.app` |
+   | `NEXT_PUBLIC_SUPABASE_URL` | ✓ | Supabase > API Keys |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | ✓ | Supabase > API Keys |
+   | `SUPABASE_SECRET_KEY` | ✓ | Supabase > API Keys (ห้ามเปิดเผย) |
+   | `STRIPE_SECRET_KEY` | แพ็กเกจ Pro | Stripe > Developers > API keys (**test mode** `sk_test_`) |
+   | `STRIPE_WEBHOOK_SECRET` | แพ็กเกจ Pro | ขั้นตอน Stripe ด้านล่าง |
+   | `RESEND_API_KEY`, `EMAIL_FROM` | อีเมลแจ้งเตือน | [resend.com](https://resend.com) (Free) + ยืนยันโดเมนผู้ส่ง |
+   | `CRON_SECRET` | อีเมลเตือนหมดอายุ | สุ่มเอง เช่น `openssl rand -hex 32` |
+   | `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_OPERATOR_NAME` | หน้า ติดต่อ/นโยบาย | ข้อมูลผู้ให้บริการ |
+
+3. Deploy แล้วเปิดเว็บ ลองสมัครด้วยอีเมลจริง
+4. งานรายวัน (`vercel.json` > crons) จะเรียก `/api/cron/billing-reminders` วันละครั้ง 09:00 เวลาไทย (Vercel ส่ง `CRON_SECRET` ให้เอง)
+
+### 3) Stripe (test mode)
+1. Developers > Webhooks > Add endpoint: `https://<โดเมน>/api/stripe/webhook`
+   เลือก event: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`,
+   `invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`
+2. คัดลอก Signing secret (`whsec_...`) ใส่ `STRIPE_WEBHOOK_SECRET` ใน Vercel แล้ว redeploy
+3. Settings > Billing > Customer portal: เปิดให้ยกเลิกแพ็กเกจและอัปเดตวิธีชำระเงินได้
+4. Settings > Payment methods: เปิด Cards และ PromptPay (PromptPay ต้องใช้บัญชี Stripe ที่รองรับประเทศไทย ดู DECISIONS.md)
+5. ทดสอบด้วยบัตร `4242 4242 4242 4242` ให้ครบก่อน แล้วค่อยพิจารณาเปลี่ยนเป็น live key (ต้องตั้ง `STRIPE_ALLOW_LIVE=true` ด้วย ไม่งั้นระบบปฏิเสธ)
+
+### 4) ความปลอดภัยบัญชีผู้ดูแล
+เปิด 2FA ของบัญชี Supabase, Stripe, Vercel, GitHub และ Resend ทุกบัญชี
+
+### หลัง deploy
+- ทุกครั้งที่มี migration ใหม่ใน `supabase/migrations` ให้รัน `npx supabase db push` **ก่อน** merge เข้า main
+- ภาพหน้าจอบน landing page สร้างใหม่ได้ด้วย `SCREENSHOTS=1 npx playwright test e2e/screenshots.spec.ts` (ดูวิธีในไฟล์)

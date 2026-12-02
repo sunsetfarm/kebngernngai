@@ -27,6 +27,8 @@ export interface BillingDeps {
   /** ดึง subscription ล่าสุดจาก Stripe (แยกไว้เพื่อทดสอบได้) */
   retrieveSubscription: (id: string) => Promise<Stripe.Subscription>;
   now?: () => Date;
+  /** แจ้งเจ้าของร้านเมื่อจ่ายไม่สำเร็จ (ส่งอีเมล) ไม่ระบุ = ไม่แจ้ง */
+  onPaymentFailed?: (businessId: string) => void;
 }
 
 const iso = (unix: number) => new Date(unix * 1000).toISOString();
@@ -160,7 +162,10 @@ export async function applyStripeEvent(event: Stripe.Event, deps: BillingDeps): 
         clientReferenceId: session.client_reference_id,
         customerId: idOf(session.customer),
       });
-      if (businessId) await update(deps.admin, businessId, { last_payment_failed_at: (deps.now?.() ?? new Date()).toISOString() });
+      if (businessId) {
+        await update(deps.admin, businessId, { last_payment_failed_at: (deps.now?.() ?? new Date()).toISOString() });
+        deps.onPaymentFailed?.(businessId);
+      }
       return businessId;
     }
     case "invoice.paid": {
@@ -174,7 +179,10 @@ export async function applyStripeEvent(event: Stripe.Event, deps: BillingDeps): 
       if (!subId) return null;
       const sub = await deps.retrieveSubscription(subId);
       const businessId = await applySubscription(deps, sub);
-      if (businessId) await update(deps.admin, businessId, { last_payment_failed_at: (deps.now?.() ?? new Date()).toISOString() });
+      if (businessId) {
+        await update(deps.admin, businessId, { last_payment_failed_at: (deps.now?.() ?? new Date()).toISOString() });
+        deps.onPaymentFailed?.(businessId);
+      }
       return businessId;
     }
     case "customer.subscription.updated":

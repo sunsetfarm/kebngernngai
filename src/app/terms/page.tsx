@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/layout/legal-page";
 import { APP_NAME } from "@/config/app";
@@ -25,7 +26,13 @@ export default function TermsPage() {
       </section>
       <section>
         <h2>แพ็กเกจและการชำระเงิน</h2>
-        <p>TODO: รายละเอียดแพ็กเกจ การต่ออายุ และนโยบายการคืนเงิน (จะเพิ่มพร้อมระบบแพ็กเกจ)</p>
+        <p>
+          แพ็กเกจฟรีมีขีดจำกัดตามที่แสดงในหน้าแพ็กเกจ แพ็กเกจ Pro ที่จ่ายด้วยบัตรจะต่ออายุอัตโนมัติจนกว่าคุณจะยกเลิก
+          ส่วนที่จ่ายด้วยพร้อมเพย์เป็นการจ่ายล่วงหน้า ไม่มีการตัดเงินซ้ำ ดูรายละเอียดการยกเลิกและคืนเงินที่{" "}
+          <Link href="/refund" className="text-primary underline">
+            นโยบายการคืนเงิน
+          </Link>
+        </p>
       </section>
     </LegalPage>
   );
