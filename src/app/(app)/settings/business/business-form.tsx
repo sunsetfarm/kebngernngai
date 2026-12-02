@@ -64,7 +64,7 @@ export function BusinessForm({ business }: { business: Business }) {
 
       <div className="space-y-2">
         <label htmlFor="logo" className="block font-medium">
-          โลโก้ใหม่ <span className="text-sm font-normal text-muted">(PNG/JPG ไม่เกิน 2 MB)</span>
+          โลโก้ใหม่ <span className="text-sm font-normal text-muted">(PNG/JPG ไม่เกิน 2 MB, แสดงใน PDF เมื่อใช้แพ็กเกจ Pro)</span>
         </label>
         <input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp" className="block w-full text-sm" aria-describedby={e.logo ? "logo-error" : undefined} />
         {e.logo ? (

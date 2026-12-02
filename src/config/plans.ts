@@ -59,6 +59,12 @@ export const PLANS: Record<PlanId, PlanConfig> = {
 
 export const DEFAULT_PLAN: PlanId = "free";
 
+/** ข้อความเมื่อใช้ครบโควตาแพ็กเกจฟรี */
+export const QUOTA_MESSAGE = {
+  documents: `แพ็กเกจฟรีสร้างเอกสารได้ ${PLANS.free.limits.documentsPerMonth} ฉบับต่อเดือน เดือนนี้ครบแล้ว อัปเกรดเป็น Pro เพื่อสร้างได้ไม่จำกัด`,
+  customers: `แพ็กเกจฟรีเพิ่มลูกค้าได้ ${PLANS.free.limits.customers} ราย ครบแล้ว อัปเกรดเป็น Pro เพื่อเพิ่มได้ไม่จำกัด`,
+} as const;
+
 export function getPlan(id: string | null | undefined): PlanConfig {
   return id === "pro" ? PLANS.pro : PLANS.free;
 }

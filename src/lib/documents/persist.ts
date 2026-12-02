@@ -26,7 +26,7 @@ export interface PersistDocument {
   items: PersistItem[];
 }
 
-export type PersistResult = { ok: true; id: string; totals: Totals } | { ok: false; reason: "locked" | "failed" };
+export type PersistResult = { ok: true; id: string; totals: Totals } | { ok: false; reason: "locked" | "quota" | "failed" };
 
 /**
  * คำนวณยอดฝั่ง server (ไม่เชื่อยอดจาก client) แล้วบันทึกผ่าน save_document (atomic)
@@ -69,7 +69,7 @@ export async function persistDocument(doc: PersistDocument): Promise<PersistResu
   });
 
   if (error) {
-    return { ok: false, reason: error.code === "55000" ? "locked" : "failed" };
+    return { ok: false, reason: error.code === "55000" ? "locked" : error.code === "KGQ01" ? "quota" : "failed" };
   }
   return { ok: true, id: data as string, totals };
 }

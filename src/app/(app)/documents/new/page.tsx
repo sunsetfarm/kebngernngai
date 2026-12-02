@@ -9,6 +9,7 @@ import { uuidSchema } from "@/lib/validation/common";
 import { DocumentEditor } from "../document-editor";
 import { newItem } from "../editor-item";
 import { loadEditorData } from "../editor-data";
+import { QuotaNotice } from "@/components/quota-notice";
 
 export const metadata: Metadata = { title: "สร้างเอกสาร" };
 
@@ -26,6 +27,8 @@ async function Editor({ searchParams }: { searchParams: PageProps<"/documents/ne
   const due = new Date(Date.parse(`${today}T00:00:00Z`) + DEFAULT_CREDIT_DAYS * 86_400_000).toISOString().slice(0, 10);
 
   return (
+    <div className="space-y-4">
+    <QuotaNotice kind="documents" />
     <DocumentEditor
       initial={{
         type,
@@ -44,6 +47,7 @@ async function Editor({ searchParams }: { searchParams: PageProps<"/documents/ne
       vatRegistered={business.vat_registered}
       businessKind={business.kind}
     />
+    </div>
   );
 }
 

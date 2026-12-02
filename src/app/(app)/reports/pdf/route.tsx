@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { getCurrentUser, getMyBusiness } from "@/lib/auth";
 import { getTaxReport } from "@/lib/data/reports";
+import { effectivePlan } from "@/lib/billing/plan";
+import { getMySubscription } from "@/lib/billing/subscription";
 import { todayInBangkok, toBuddhistYear } from "@/lib/date-th";
 import { parseReportYear } from "@/lib/reports/year";
 import { registerPdfFonts } from "@/lib/pdf/fonts";
@@ -12,6 +14,9 @@ export async function GET(req: NextRequest) {
   if (!user) return new NextResponse("ต้องเข้าสู่ระบบ", { status: 401 });
   const business = await getMyBusiness();
   if (!business) return new NextResponse("ไม่พบร้าน", { status: 404 });
+  if (!effectivePlan(await getMySubscription()).limits.taxReport) {
+    return new NextResponse("รายงานภาษีใช้ได้ในแพ็กเกจ Pro", { status: 403 });
+  }
 
   const year = parseReportYear(req.nextUrl.searchParams.get("year"), todayInBangkok());
   const report = await getTaxReport(year);

@@ -36,6 +36,7 @@ import {
   sendDocument,
 } from "../payment-actions";
 import { ShareLink } from "./share-link";
+import { QUOTA_MESSAGE } from "@/config/plans";
 import { RecordPaymentForm } from "./record-payment-form";
 
 export const metadata: Metadata = { title: "เอกสาร" };
@@ -90,6 +91,14 @@ async function Detail({ params, searchParams }: { params: PageProps<"/documents/
       {sp.error === "locked" ? <Alert tone="danger">เอกสารนี้แก้ไขไม่ได้แล้ว ใช้ &quot;ทำสำเนา&quot; เพื่อออกใบใหม่</Alert> : null}
       {sp.error === "action" ? <Alert tone="danger">ทำรายการไม่สำเร็จ ลองใหม่อีกครั้ง</Alert> : null}
       {sp.error === "cancel" ? <Alert tone="danger">เอกสารที่รับเงินครบแล้วยกเลิกไม่ได้</Alert> : null}
+      {sp.error === "quota" ? (
+        <Alert tone="danger">
+          {QUOTA_MESSAGE.documents}{" "}
+          <Link href="/settings/billing" className="font-semibold text-primary underline">
+            ดูแพ็กเกจ
+          </Link>
+        </Alert>
+      ) : null}
       {sp.error === "derive" ? <Alert tone="danger">สร้างเอกสารใหม่ไม่สำเร็จ ลองใหม่อีกครั้ง</Alert> : null}
 
       <div className="grid grid-cols-2 gap-2">

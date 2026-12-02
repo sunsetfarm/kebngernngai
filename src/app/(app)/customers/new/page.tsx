@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { requireOnboardedBusiness } from "@/lib/auth";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { CustomerForm } from "../customer-form";
+import { QuotaNotice } from "@/components/quota-notice";
 
 export const metadata: Metadata = { title: "เพิ่มลูกค้า" };
 
@@ -12,7 +13,12 @@ async function Form({ searchParams }: { searchParams: PageProps<"/customers/new"
   await requireOnboardedBusiness();
   const sp = await searchParams;
   const returnTo = typeof sp.returnTo === "string" ? safeNextPath(sp.returnTo, "") : "";
-  return <CustomerForm returnTo={returnTo || undefined} />;
+  return (
+    <div className="space-y-4">
+      <QuotaNotice kind="customers" />
+      <CustomerForm returnTo={returnTo || undefined} />
+    </div>
+  );
 }
 
 export default function NewCustomerPage({ searchParams }: PageProps<"/customers/new">) {

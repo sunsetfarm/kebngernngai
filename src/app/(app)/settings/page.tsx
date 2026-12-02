@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ListPlus, Receipt, LogOut, Pencil } from "lucide-react";
+import { ChevronRight, ListPlus, Receipt, LogOut, Pencil, Sparkles } from "lucide-react";
 import { Alert, Card, PageSkeleton } from "@/components/ui/card";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { PromptPayQr } from "@/components/promptpay-qr";
 import { requireOnboardedBusiness } from "@/lib/auth";
 import { formatPromptPayId } from "@/lib/thai-id";
+import { getMyPlan } from "@/lib/billing/subscription";
 
 export const metadata: Metadata = { title: "ตั้งค่า" };
 
@@ -14,7 +15,7 @@ const KIND_LABEL = { seller: "พ่อค้าแม่ค้า", freelancer:
 
 async function Settings({ searchParams }: { searchParams: PageProps<"/settings">["searchParams"] }) {
   const { user, business } = await requireOnboardedBusiness();
-  const sp = await searchParams;
+  const [sp, plan] = await Promise.all([searchParams, getMyPlan()]);
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">ตั้งค่า</h1>
@@ -50,6 +51,17 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/settings">
           </ButtonLink>
         </div>
       </Card>
+
+      <Link
+        href="/settings/billing"
+        className="flex min-h-14 items-center gap-3 rounded-2xl border border-border bg-surface px-4 font-medium hover:bg-surface-muted"
+      >
+        <Sparkles aria-hidden className="text-primary" size={22} />
+        <span className="flex-1">
+          แพ็กเกจ: <strong>{plan.name}</strong>
+        </span>
+        <ChevronRight aria-hidden size={20} className="text-muted" />
+      </Link>
 
       {business.promptpay_id ? (
         <Card className="space-y-3">

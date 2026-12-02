@@ -11,6 +11,7 @@ import { documentErrors, documentFormSchema } from "@/lib/validation/document";
 import { formString, uuidSchema } from "@/lib/validation/common";
 import { todayInBangkok } from "@/lib/date-th";
 import type { FormState } from "@/lib/form-state";
+import { QUOTA_MESSAGE } from "@/config/plans";
 
 export async function saveDocument(_prev: FormState, fd: FormData): Promise<FormState> {
   const { business } = await requireOnboardedBusiness();
@@ -54,7 +55,9 @@ export async function saveDocument(_prev: FormState, fd: FormData): Promise<Form
       message:
         result.reason === "locked"
           ? "เอกสารนี้มีการรับเงินหรือถูกยกเลิกแล้ว จึงแก้ไขไม่ได้ (ทำสำเนาเพื่อออกใบใหม่ได้)"
-          : "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง",
+          : result.reason === "quota"
+            ? QUOTA_MESSAGE.documents
+            : "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง",
     };
   }
 
@@ -105,7 +108,7 @@ async function deriveDocument(sourceId: string, targetType: DocumentType, mode: 
       unitPriceSatang: i.unit_price_satang,
     })),
   });
-  if (!result.ok) redirect(`/documents/${sourceId}?error=derive`);
+  if (!result.ok) redirect(`/documents/${sourceId}?error=${result.reason === "quota" ? "quota" : "derive"}`);
   redirect(`/documents/${result.id}?${mode === "convert" ? "converted" : "duplicated"}=1`);
 }
 

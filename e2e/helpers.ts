@@ -42,3 +42,37 @@ export async function signUpAndOnboard(page: Page, shopName = "ร้านท�
   await expect(page).toHaveURL(/\/dashboard/);
   return email;
 }
+
+const DB_URL = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+
+/** รัน SQL ตรงกับฐานข้อมูลในเครื่อง (ใช้จำลองสถานะที่ปกติมาจาก Stripe webhook) */
+export async function sql<T = Record<string, unknown>>(text: string, params: unknown[] = []): Promise<T[]> {
+  const { Client } = await import("pg");
+  const db = new Client({ connectionString: DB_URL });
+  await db.connect();
+  try {
+    return (await db.query(text, params)).rows as T[];
+  } finally {
+    await db.end();
+  }
+}
+
+export async function businessIdOf(email: string): Promise<string> {
+  const rows = await sql<{ id: string }>(
+    "select b.id from public.businesses b join auth.users u on u.id = b.owner_id where u.email = $1",
+    [email],
+  );
+  return rows[0].id;
+}
+
+/** ตั้งแพ็กเกจเหมือนได้รับ webhook จาก Stripe แล้ว */
+export async function setPlan(email: string, plan: "free" | "pro", opts: { days?: number; method?: "card" | "promptpay" } = {}) {
+  const bizId = await businessIdOf(email);
+  await sql(
+    `update public.subscriptions
+        set plan = $2, status = 'active', payment_method = $3,
+            plan_expires_at = case when $2 = 'pro' then now() + make_interval(days => $4) else null end
+      where business_id = $1`,
+    [bizId, plan, opts.method ?? "card", opts.days ?? 30],
+  );
+}

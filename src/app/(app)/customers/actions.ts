@@ -1,5 +1,6 @@
 "use server";
 
+import { QUOTA_MESSAGE } from "@/config/plans";
 import { redirect } from "next/navigation";
 import { requireOnboardedBusiness } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -46,6 +47,7 @@ export async function saveCustomer(_prev: FormState, fd: FormData): Promise<Form
       .insert({ ...parsed.data, business_id: business.id })
       .select("id")
       .single();
+    if (error?.code === "KGQ02") return { message: QUOTA_MESSAGE.customers };
     if (error || !data) return { message: "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง" };
     id = data.id;
   }

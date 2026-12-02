@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Download, FileSpreadsheet, Info } from "lucide-react";
+import { Download, FileSpreadsheet, Info, Lock } from "lucide-react";
 import { Alert, Card, PageSkeleton } from "@/components/ui/card";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
@@ -11,6 +11,8 @@ import { formatBaht } from "@/lib/money";
 import { monthLabel } from "@/lib/reports/months";
 import { parseReportYear } from "@/lib/reports/year";
 import { TAX_DISCLAIMER } from "@/config/legal";
+import { effectivePlan } from "@/lib/billing/plan";
+import { getMySubscription } from "@/lib/billing/subscription";
 
 export const metadata: Metadata = { title: "สรุปสำหรับยื่นภาษี" };
 
@@ -19,6 +21,26 @@ async function Report({ searchParams }: { searchParams: PageProps<"/reports">["s
   const sp = await searchParams;
   const today = todayInBangkok();
   const year = parseReportYear(sp.year, today);
+  const plan = effectivePlan(await getMySubscription());
+  if (!plan.limits.taxReport) {
+    return (
+      <div className="space-y-5">
+        <PageHeader title="สรุปสำหรับยื่นภาษี" subtitle="รายรับรายปี แยกเดือน พร้อมยอดหัก ณ ที่จ่าย" />
+        <Card className="space-y-3">
+          <p className="flex items-center gap-2 text-lg font-semibold">
+            <Lock aria-hidden size={20} className="text-primary" /> ใช้ได้ในแพ็กเกจ Pro
+          </p>
+          <p className="text-muted">
+            สรุปรายรับทั้งปีแยกรายเดือน ยอดที่ถูกหัก ณ ที่จ่าย และส่งออกเป็น PDF/CSV ไว้ใช้ตอนยื่นภาษี
+          </p>
+          <p className="text-sm text-muted">{TAX_DISCLAIMER}</p>
+          <ButtonLink href="/settings/billing" className="w-full">
+            ดูแพ็กเกจ Pro
+          </ButtonLink>
+        </Card>
+      </div>
+    );
+  }
   const report = await getTaxReport(year);
   const showVat = business.vat_registered || report.totals.vat_satang > 0;
   const t = report.totals;
