@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# เก็บเงินง่าย
 
-## Getting Started
+เว็บแอปสำหรับแม่ค้าออนไลน์และฟรีแลนซ์ไทย: ออกใบเสนอราคา/ใบแจ้งหนี้/ใบเสร็จ และตามเก็บเงินผ่าน PromptPay
 
-First, run the development server:
+> สถานะ: **เฟส 1** (โครงโปรเจกต์, Auth, Onboarding, schema, RLS, layout มือถือ, ธีมและฟอนต์ไทย)
+> การตัดสินใจและเรื่องที่ต้องตรวจสอบอยู่ใน [DECISIONS.md](./DECISIONS.md)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## เทคโนโลยี
+Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage, RLS) · Zod · Vitest · Playwright
+
+## โครงสร้างโฟลเดอร์
+
+```
+src/
+  app/
+    page.tsx               หน้าแรก (ย่อ, landing เต็มอยู่ในเฟส 6)
+    login/                 เข้าสู่ระบบ: magic link + Google
+    auth/callback/         รับลิงก์จากอีเมล / Google แล้วสร้าง session
+    auth/signout/          ออกจากระบบ (POST)
+    onboarding/            ตั้งค่าร้าน 3 ขั้น + ตัวอย่าง QR
+    (app)/                 หน้าภายในแอป (ต้อง login): dashboard, documents, customers, settings
+    terms/, privacy/       ร่างข้อตกลงและนโยบาย
+  components/              UI ใช้ซ้ำ (ปุ่ม, ช่องกรอก, การ์ด, QR, เมนู)
+  config/
+    app.ts                 ชื่อแอป (เปลี่ยนที่นี่ที่เดียว)
+    plans.ts               ราคาและขีดจำกัดแพ็กเกจ (ไฟล์เดียว)
+  lib/                     business logic แยกจาก UI (มี unit test คู่กันทุกไฟล์)
+    money.ts               เงินเป็นสตางค์ + แสดงผล ฿1,250.00
+    date-th.ts             วันที่ไทย ปี พ.ศ.
+    thai-id.ts             ตรวจเบอร์มือถือ / เลข 13 หลัก
+    promptpay.ts           สร้าง payload QR PromptPay
+    auth.ts                Data Access Layer (ตรวจ login/ธุรกิจ)
+    supabase/              Supabase client ฝั่ง server / browser / proxy
+    validation/            Zod schema ใช้ทั้ง client และ server
+  proxy.ts                 รีเฟรช session (Next 16 เรียก middleware ว่า proxy)
+supabase/
+  migrations/              schema, RLS, storage (ไฟล์ SQL)
+  seed.sql                 ข้อมูลทดสอบ: ผู้ใช้ A และ B
+tests/rls/                 test ว่าผู้ใช้ A ไม่เห็นข้อมูล B
+e2e/                       Playwright เส้นทางหลักบนจอ 360px
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## รันในเครื่อง
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+ต้องมี: Node.js 20.9+ และ Docker (สำหรับ Supabase ในเครื่อง)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run db:start              # เปิด Supabase ในเครื่อง (ครั้งแรกจะดาวน์โหลด image สักพัก)
+npx supabase status           # ดู URL และ Publishable key
+cp .env.example .env.local    # แล้วใส่ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY จากคำสั่งด้านบน
+npm run db:reset              # สร้างตารางตาม migrations + ใส่ข้อมูล seed
+npm run dev                   # เปิด http://localhost:3000
+```
 
-## Learn More
+### ลองใช้งานเอง (เฟส 1)
+1. เปิด http://localhost:3000 กด "เริ่มใช้ฟรี"
+2. กรอกอีเมลอะไรก็ได้ กด "รับลิงก์เข้าสู่ระบบ"
+3. เปิดกล่องอีเมลทดสอบที่ http://127.0.0.1:54324 (Mailpit) แล้วกดลิงก์ในอีเมล
+4. ทำ onboarding 3 ขั้น: ลองใส่เบอร์พร้อมเพย์ของคุณเอง แล้วสแกน QR ตัวอย่างด้วยแอปธนาคาร
+   ควรเห็นชื่อบัญชีของคุณและยอด ฿1.00 (ไม่ต้องกดโอน)
+5. ถึงหน้าแรก ลองเปิดเมนูล่าง และหน้า "ตั้งค่า" จะเห็น QR และปุ่มออกจากระบบ
+6. ลองบนมือถือจริง: เปิดด้วย IP ของเครื่องในวง Wi-Fi เดียวกัน หรือใช้โหมดมือถือใน DevTools (360px)
 
-To learn more about Next.js, take a look at the following resources:
+ผู้ใช้ทดสอบใน seed: `shop-a@example.com` และ `freelance-b@example.com` (login ด้วย magic link ได้เลย)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## ทดสอบ
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run typecheck   # TypeScript
+npm run lint        # ESLint
+npm test            # unit test (เงิน วันที่ เลขพร้อมเพย์ QR validation)
+npm run test:rls    # RLS: ต้อง db:start + db:reset ก่อน
+npm run test:e2e    # Playwright: ต้อง db:start ก่อน (จะ build + start เว็บให้เอง)
+```
 
-## Deploy on Vercel
+ถ้า Playwright ดาวน์โหลด browser ไม่ได้ ใช้ Chrome ในเครื่องแทน:
+`PLAYWRIGHT_CHROME_PATH=/path/to/chrome npm run test:e2e`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## ตั้งค่า Google login
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Google Cloud Console > APIs & Services > Credentials > Create OAuth client ID (Web application)
+2. Authorized redirect URI:
+   - ในเครื่อง: `http://127.0.0.1:54321/auth/v1/callback`
+   - Supabase cloud: `https://<project-ref>.supabase.co/auth/v1/callback`
+3. ใส่ `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` และ `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` ใน `.env`
+   แล้วเปลี่ยน `"enabled": true` ใต้ `auth.external.google` ใน `supabase/config.jsonc` แล้ว `npx supabase stop && npm run db:start`
+4. บน Supabase cloud ตั้งที่ Dashboard > Authentication > Providers > Google
+
+## Deploy
+ขั้นตอน deploy ขึ้น Vercel + Supabase cloud แบบละเอียดจะเขียนในเฟส 6
