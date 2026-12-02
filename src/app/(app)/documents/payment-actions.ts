@@ -58,7 +58,17 @@ export async function sendDocument(fd: FormData) {
   if (error) redirect(`/documents/${doc.id}?error=action`);
   if (!doc.public_enabled) await audit(supabase, business.id, user.id, doc.id, "public_link_enabled");
   revalidatePath(`/documents/${doc.id}`);
-  redirect(`/documents/${doc.id}?shared=1`);
+  redirect(formString(fd, "return") === "remind" ? `/documents/${doc.id}/remind` : `/documents/${doc.id}?shared=1`);
+}
+
+/** บันทึกว่าเจ้าของคัดลอก/ส่งข้อความทวงเงิน (ไว้ดูในประวัติเอกสาร) */
+export async function logReminderCopied(id: string, tone: string) {
+  const { business, user } = await requireOnboardedBusiness();
+  if (!uuidSchema.safeParse(id).success || !["friendly", "polite", "firm"].includes(tone)) return;
+  const doc = await getDocument(id);
+  if (!doc) return;
+  const supabase = await createClient();
+  await audit(supabase, business.id, user.id, doc.id, "reminder_copied", { tone });
 }
 
 /** ปิดลิงก์ลูกค้า (ลูกค้าจะเปิดลิงก์เดิมไม่ได้) */

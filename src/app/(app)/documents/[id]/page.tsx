@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowRightLeft, Ban, Check, Copy, Download, ExternalLink, LinkIcon, Pencil, Send, Trash2, X } from "lucide-react";
+import { ArrowRightLeft, Ban, Check, Copy, Download, ExternalLink, LinkIcon, MessageCircle, Pencil, Send, Trash2, X } from "lucide-react";
 import { Alert, Card, PageSkeleton } from "@/components/ui/card";
 import { ConfirmAction } from "@/components/confirm-action";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -240,6 +240,12 @@ function PaymentsCard({
           <dd className="text-lg font-semibold">{formatBaht(outstanding)}</dd>
         </div>
       </dl>
+
+      {outstanding > 0 ? (
+        <ButtonLink href={`/documents/${doc.id}/remind`} variant="secondary" className="w-full">
+          <MessageCircle aria-hidden size={18} /> ทวงอย่างสุภาพ
+        </ButtonLink>
+      ) : null}
 
       {pending.length ? (
         <section aria-labelledby="pending-slips" className="space-y-3">

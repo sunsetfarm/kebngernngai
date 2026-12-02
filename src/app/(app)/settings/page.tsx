@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ListPlus, LogOut, Pencil } from "lucide-react";
+import { ListPlus, Receipt, LogOut, Pencil } from "lucide-react";
 import { Alert, Card, PageSkeleton } from "@/components/ui/card";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { PromptPayQr } from "@/components/promptpay-qr";
@@ -44,6 +44,9 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/settings">
           </ButtonLink>
           <ButtonLink href="/settings/templates" variant="secondary">
             <ListPlus aria-hidden size={18} /> รายการใช้บ่อย
+          </ButtonLink>
+          <ButtonLink href="/reports" variant="secondary">
+            <Receipt aria-hidden size={18} /> สรุปยื่นภาษี
           </ButtonLink>
         </div>
       </Card>
