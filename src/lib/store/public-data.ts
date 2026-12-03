@@ -62,7 +62,8 @@ export async function getPublicStore(rawUsername: string): Promise<PublicStore |
     data = res.data;
   } catch (err) {
     console.error("get_public_store failed", err);
-    cacheLife("seconds");
+    // ใช้ "minutes" ไม่ใช่ "seconds": cache ที่สั้นกว่านั้นทำให้ build ล้มเมื่อฐานข้อมูลยังไม่มี function นี้
+    cacheLife("minutes");
     return null;
   }
   if (!data) {
