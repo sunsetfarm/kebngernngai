@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, Home, Settings, Users } from "lucide-react";
+import { FileText, Home, Settings, Store, Users } from "lucide-react";
 
 const ITEMS = [
   { href: "/dashboard", label: "หน้าแรก", icon: Home },
   { href: "/documents", label: "เอกสาร", icon: FileText },
   { href: "/customers", label: "ลูกค้า", icon: Users },
+  { href: "/store", label: "ร้าน", icon: Store },
   { href: "/settings", label: "ตั้งค่า", icon: Settings },
 ] as const;
 

@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
     "/p/[token]/pdf": ["./src/lib/pdf/fonts/**"],
     "/reports/pdf": ["./src/lib/pdf/fonts/**"],
     "/opengraph-image": ["./src/lib/pdf/fonts/**"],
+    "/s/[username]/opengraph-image": ["./src/lib/pdf/fonts/**"],
+  },
+  // หน้าร้านสาธารณะ: /@username -> /s/username (โฟลเดอร์ที่ขึ้นต้นด้วย @ เป็น parallel route ของ Next.js)
+  async rewrites() {
+    return [{ source: "/@:username", destination: "/s/:username" }];
   },
   async headers() {
     return [

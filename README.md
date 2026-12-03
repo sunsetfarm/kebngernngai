@@ -16,6 +16,7 @@ src/
     page.tsx               landing page (ปัญหาที่แก้, ภาพหน้าจอ, ราคา, FAQ)
     about/, contact/, refund/  เกี่ยวกับ / ติดต่อ / นโยบายการคืนเงิน
     p/[token]/             หน้าเอกสารสำหรับลูกค้า (ไม่ต้อง login) + ส่งสลิป
+    s/[username]/          หน้าร้านในไบโอ เปิดผ่าน /@username (rewrite ใน next.config.ts) + ภาพ OG ต่อร้าน
     api/stripe/webhook/    รับ event จาก Stripe
     api/cron/              งานรายวัน (อีเมลเตือนแพ็กเกจใกล้หมดอายุ)
     sitemap.ts, robots.ts, opengraph-image.tsx  SEO
@@ -24,11 +25,13 @@ src/
     auth/signout/          ออกจากระบบ (POST)
     onboarding/            ตั้งค่าร้าน 3 ขั้น + ตัวอย่าง QR
     (app)/                 หน้าภายในแอป (ต้อง login): dashboard, documents, customers, reports, settings (billing, account)
+    (app)/store/           ตัวแก้ไขร้านในไบโอ: โปรไฟล์ ธีม ชื่อร้านในลิงก์ บล็อก ตัวอย่างหน้าร้าน
     terms/, privacy/       ร่างข้อตกลงและนโยบาย
   components/              UI ใช้ซ้ำ (ปุ่ม, ช่องกรอก, การ์ด, QR, เมนู)
   config/
     app.ts                 ชื่อแอป (เปลี่ยนที่นี่ที่เดียว)
-    plans.ts               ราคาและขีดจำกัดแพ็กเกจ (ไฟล์เดียว)
+    plans.ts               ราคาและขีดจำกัดแพ็กเกจ (ไฟล์เดียว) รวมขีดจำกัดของร้าน
+    store-themes.ts        ธีมหน้าร้าน 6 แบบ (ฟรี 2 / Pro 4)
   lib/                     business logic แยกจาก UI (มี unit test คู่กันทุกไฟล์)
     money.ts               เงินเป็นสตางค์ + แสดงผล ฿1,250.00
     date-th.ts             วันที่ไทย ปี พ.ศ.
@@ -37,10 +40,11 @@ src/
     auth.ts                Data Access Layer (ตรวจ login/ธุรกิจ)
     supabase/              Supabase client ฝั่ง server / browser / proxy
     validation/            Zod schema ใช้ทั้ง client และ server
+    store/                 ร้านในไบโอ: กฎ username, ตรวจบล็อก/ลิงก์, ลิงก์โซเชียล, อ่านหน้าร้านแบบ cache
   proxy.ts                 รีเฟรช session (Next 16 เรียก middleware ว่า proxy)
 supabase/
   migrations/              schema, RLS, storage (ไฟล์ SQL)
-  seed.sql                 ข้อมูลทดสอบ: ผู้ใช้ A และ B
+  seed.sql                 ข้อมูลทดสอบ: ผู้ใช้ A และ B + ร้านตัวอย่าง /@freelance-b
 tests/rls/                 test ว่าผู้ใช้ A ไม่เห็นข้อมูล B
 e2e/                       Playwright เส้นทางหลักบนจอ 360px
 ```

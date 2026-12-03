@@ -33,6 +33,7 @@ export async function deleteAccount(userId: string, businessId: string | null): 
     }
     await removeFolder(admin, "logos", businessId);
     await removeFolder(admin, "slips", businessId);
+    await removeFolder(admin, "store-media", businessId);
   }
   const { error } = await admin.auth.admin.deleteUser(userId);
   if (error) throw new Error(`delete user failed: ${error.message}`);

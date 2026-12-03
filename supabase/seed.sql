@@ -70,3 +70,21 @@ values
   ('a0000000-0000-4000-8000-00000000000a', 'invoice', 2569, 1),
   ('b0000000-0000-4000-8000-00000000000b', 'quotation', 2569, 1)
 on conflict do nothing;
+
+-- ร้านในไบโอตัวอย่าง (เฟส 7): เปิดที่ http://localhost:3000/@freelance-b
+insert into public.stores (id, business_id, username, display_name, bio, social_links, theme, is_published)
+values (
+  'e0000000-0000-4000-8000-0000000000b1', 'b0000000-0000-4000-8000-00000000000b', 'freelance-b', 'บี ดีไซน์',
+  'รับออกแบบโลโก้ แบรนด์ และงานกราฟิกสำหรับร้านออนไลน์',
+  '[{"platform":"facebook","url":"https://facebook.com/example"},{"platform":"line","url":"https://line.me/ti/p/example"}]',
+  'classic', true
+);
+
+insert into public.store_blocks (store_id, business_id, type, position, config)
+values
+  ('e0000000-0000-4000-8000-0000000000b1', 'b0000000-0000-4000-8000-00000000000b', 'text', 0,
+   '{"heading":"ผลงานและบริการ","body":"ออกแบบโลโก้เริ่มต้น 1,500 บาท แก้ได้ 3 ครั้ง"}'),
+  ('e0000000-0000-4000-8000-0000000000b1', 'b0000000-0000-4000-8000-00000000000b', 'link', 1,
+   '{"label":"ดูพอร์ตโฟลิโอ","url":"https://example.com/portfolio"}'),
+  ('e0000000-0000-4000-8000-0000000000b1', 'b0000000-0000-4000-8000-00000000000b', 'booking', 2,
+   '{"label":"ขอจองงาน / ขอใบเสนอราคา","description":"ตอบกลับภายใน 24 ชั่วโมง","url":"https://line.me/ti/p/example"}');
