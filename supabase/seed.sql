@@ -63,3 +63,10 @@ insert into public.item_templates (business_id, name, unit, unit_price_satang)
 values
   ('a0000000-0000-4000-8000-00000000000a', 'บราวนี่กล่องใหญ่', 'กล่อง', 25000),
   ('b0000000-0000-4000-8000-00000000000b', 'ออกแบบโลโก้', 'งาน', 1500000);
+
+-- ตัวนับเลขที่เอกสารให้ตรงกับเอกสารตัวอย่างด้านบน
+insert into public.document_counters (business_id, type, year, last_value)
+values
+  ('a0000000-0000-4000-8000-00000000000a', 'invoice', 2569, 1),
+  ('b0000000-0000-4000-8000-00000000000b', 'quotation', 2569, 1)
+on conflict do nothing;
