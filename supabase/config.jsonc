@@ -282,6 +282,19 @@
       //   "sender_name": "Admin"
       // },
 
+      // แม่แบบอีเมลเข้าสู่ระบบ: มีทั้งลิงก์และรหัสตัวเลข (ผู้ใช้ใหม่ได้ confirmation, ผู้ใช้เดิมได้ magic_link)
+      // บน Supabase cloud ต้องคัดลอกเนื้อหาไปวางเองที่ Authentication > Emails (ดู README)
+      "template": {
+        "magic_link": {
+          "subject": "ลิงก์และรหัสเข้าสู่ระบบ เก็บเงินง่าย",
+          "content_path": "./supabase/templates/magic_link.html"
+        },
+        "confirmation": {
+          "subject": "ลิงก์และรหัสเข้าสู่ระบบ เก็บเงินง่าย",
+          "content_path": "./supabase/templates/confirmation.html"
+        }
+      },
+
       // Uncomment to customize email template
       // "template": {
       //   "invite": {

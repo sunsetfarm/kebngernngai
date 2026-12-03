@@ -8,6 +8,9 @@ import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "เข้าสู่ระบบ" };
 
+// แสดงปุ่ม Google เมื่อเปิด provider ใน Supabase แล้วเท่านั้น (ตั้ง NEXT_PUBLIC_GOOGLE_LOGIN=on)
+const GOOGLE_ENABLED = process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "on";
+
 const ERRORS: Record<string, string> = {
   google: "เข้าสู่ระบบด้วย Google ไม่สำเร็จ ลองใหม่อีกครั้ง",
   link: "ลิงก์หมดอายุหรือถูกใช้ไปแล้ว ขอลิงก์ใหม่ได้เลย",
@@ -17,7 +20,7 @@ async function LoginFormWithParams({ searchParams }: { searchParams: PageProps<"
   const sp = await searchParams;
   const next = safeNextPath(typeof sp.next === "string" ? sp.next : null);
   const error = typeof sp.error === "string" ? ERRORS[sp.error] : undefined;
-  return <LoginForm next={next} initialError={error} />;
+  return <LoginForm next={next} initialError={error} googleEnabled={GOOGLE_ENABLED} />;
 }
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
@@ -28,7 +31,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
       </Link>
       <div>
         <h1 className="text-2xl font-bold">เข้าสู่ระบบ / สมัครใช้งาน</h1>
-        <p className="text-muted">ใช้อีเมลหรือบัญชี Google ได้เลย ถ้ายังไม่มีบัญชีระบบจะสร้างให้อัตโนมัติ</p>
+        <p className="text-muted">ใช้อีเมล{GOOGLE_ENABLED ? "หรือบัญชี Google" : ""}ได้เลย ไม่ต้องตั้งรหัสผ่าน ถ้ายังไม่มีบัญชีระบบจะสร้างให้อัตโนมัติ</p>
       </div>
       <Card>
         <Suspense fallback={<PageSkeleton />}>
