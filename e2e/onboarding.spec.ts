@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signInWithMagicLink } from "./helpers";
+import { signInWithMagicLink, getEmailCode } from "./helpers";
 
 test("หน้าที่ต้อง login จะพาไปหน้าเข้าสู่ระบบ", async ({ page }) => {
   await page.goto("/dashboard");
@@ -67,4 +67,19 @@ test("หน้าจอ 360px ไม่มีแถบเลื่อนแน�
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow, path).toBe(false);
   }
+});
+
+test("เข้าสู่ระบบด้วยรหัสจากอีเมล (ไม่ต้องกดลิงก์) และไม่แสดงปุ่ม Google ถ้ายังไม่เปิด", async ({ page }) => {
+  const email = `e2e-code-${Date.now()}@example.com`;
+  await page.goto("/login?next=/dashboard");
+  await expect(page.getByRole("button", { name: /Google/ })).toHaveCount(0);
+  await page.getByLabel("อีเมล").fill(email);
+  await page.getByRole("button", { name: "รับลิงก์เข้าสู่ระบบ" }).click();
+  await expect(page.getByRole("heading", { name: "เช็กอีเมลของคุณ" })).toBeVisible();
+  await page.getByLabel("รหัสจากอีเมล").fill("000000");
+  await page.getByRole("button", { name: "เข้าสู่ระบบด้วยรหัส" }).click();
+  await expect(page.getByText("รหัสไม่ถูกต้องหรือหมดอายุแล้ว")).toBeVisible();
+  await page.getByLabel("รหัสจากอีเมล").fill(await getEmailCode(email));
+  await page.getByRole("button", { name: "เข้าสู่ระบบด้วยรหัส" }).click();
+  await expect(page).toHaveURL(/\/onboarding/);
 });

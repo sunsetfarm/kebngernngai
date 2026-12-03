@@ -48,3 +48,31 @@ export async function signInWithGoogle(formData: FormData) {
   if (error || !data.url) redirect("/login?error=google");
   redirect(data.url);
 }
+
+export interface CodeState {
+  message?: string;
+}
+
+const codeSchema = z
+  .string()
+  .transform((v) => v.replace(/\s/g, ""))
+  .pipe(z.string().regex(/^[0-9]{6,10}$/, "กรอกรหัสตัวเลขจากอีเมล"));
+
+/**
+ * เข้าสู่ระบบด้วยรหัสตัวเลขในอีเมล (ใช้แทนการกดลิงก์ได้)
+ * เหมาะกับกรณีเปิดอีเมลคนละเครื่องกับที่ขอ หรือโปรแกรมอีเมลเปิดลิงก์ไม่ได้
+ * ต้องใส่ {{ .Token }} ในแม่แบบอีเมล Magic Link ของ Supabase (ดู README)
+ */
+export async function verifyEmailCode(_prev: CodeState, formData: FormData): Promise<CodeState> {
+  const email = emailSchema.safeParse(String(formData.get("email") ?? "").trim().toLowerCase());
+  const code = codeSchema.safeParse(String(formData.get("code") ?? ""));
+  if (!email.success) return { message: "อีเมลไม่ถูกต้อง ขอรหัสใหม่อีกครั้ง" };
+  if (!code.success) return { message: code.error.issues[0].message };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ email: email.data, token: code.data, type: "email" });
+  if (error) {
+    return { message: error.status === 429 ? "ลองบ่อยเกินไป รอสักครู่แล้วลองใหม่" : "รหัสไม่ถูกต้องหรือหมดอายุแล้ว ขอรหัสใหม่ได้" };
+  }
+  redirect(safeNextPath(String(formData.get("next") ?? "")));
+}

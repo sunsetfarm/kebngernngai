@@ -77,6 +77,14 @@ npm run test:e2e    # Playwright: ต้อง db:start ก่อน (จะ bui
 ถ้า Playwright ดาวน์โหลด browser ไม่ได้ ใช้ Chrome ในเครื่องแทน:
 `PLAYWRIGHT_CHROME_PATH=/path/to/chrome npm run test:e2e`
 
+## แม่แบบอีเมลเข้าสู่ระบบ (ให้มีรหัสตัวเลข)
+
+หน้าเข้าสู่ระบบให้กรอกรหัสจากอีเมลแทนการกดลิงก์ได้ ในเครื่องตั้งไว้แล้ว (`supabase/templates/`)
+บน Supabase cloud ต้องตั้งเองครั้งเดียว:
+1. Dashboard > Authentication > Emails > Templates
+2. แท็บ **Magic Link** และแท็บ **Confirm signup**: คัดลอกเนื้อหาจาก `supabase/templates/magic_link.html` ไปวางแทนของเดิม แล้ว Save
+   (ต้องมี `{{ .Token }}` ซึ่งเป็นรหัส 6 หลัก)
+
 ## ตั้งค่า Google login
 
 1. Google Cloud Console > APIs & Services > Credentials > Create OAuth client ID (Web application)
@@ -86,6 +94,7 @@ npm run test:e2e    # Playwright: ต้อง db:start ก่อน (จะ bui
 3. ใส่ `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` และ `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` ใน `.env`
    แล้วเปลี่ยน `"enabled": true` ใต้ `auth.external.google` ใน `supabase/config.jsonc` แล้ว `npx supabase stop && npm run db:start`
 4. บน Supabase cloud ตั้งที่ Dashboard > Authentication > Providers > Google
+5. ตั้ง `NEXT_PUBLIC_GOOGLE_LOGIN=on` ใน Vercel แล้ว redeploy ปุ่ม Google จึงจะแสดง (ปิดไว้เป็นค่าเริ่มต้น)
 
 ## Deploy
 ขั้นตอน deploy ขึ้น Vercel + Supabase cloud แบบละเอียดจะเขียนในเฟส 6

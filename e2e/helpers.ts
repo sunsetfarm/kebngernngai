@@ -18,6 +18,22 @@ export async function getMagicLink(email: string): Promise<string> {
   throw new Error(`ไม่พบอีเมล magic link ของ ${email}`);
 }
 
+/** ดึงรหัสตัวเลขในอีเมลเข้าสู่ระบบล่าสุดของอีเมลนี้ */
+export async function getEmailCode(email: string): Promise<string> {
+  for (let i = 0; i < 30; i++) {
+    const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`);
+    const data = (await res.json()) as { messages?: { ID: string }[] };
+    const id = data.messages?.[0]?.ID;
+    if (id) {
+      const msg = (await (await fetch(`${MAILPIT}/api/v1/message/${id}`)).json()) as { Text: string };
+      const match = /\b(\d{6})\b/.exec(msg.Text);
+      if (match) return match[1];
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`ไม่พบรหัสในอีเมลของ ${email}`);
+}
+
 export async function signInWithMagicLink(page: Page, email: string, next = "/dashboard") {
   await page.goto(`/login?next=${encodeURIComponent(next)}`);
   await page.getByLabel("อีเมล").fill(email);
