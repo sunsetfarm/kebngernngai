@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /** เส้นทางที่ต้อง login ก่อน */
-export const PROTECTED_PREFIXES = ["/dashboard", "/customers", "/documents", "/settings", "/reports", "/onboarding"];
+export const PROTECTED_PREFIXES = ["/dashboard", "/customers", "/documents", "/settings", "/reports", "/onboarding", "/store"];
 
 export function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));

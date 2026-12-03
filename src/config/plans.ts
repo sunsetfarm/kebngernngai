@@ -16,6 +16,20 @@ export interface PlanLimits {
   customBranding: boolean;
   taxReport: boolean;
   autoReminders: boolean;
+  /** ร้านในไบโอ: จำนวนสินค้าในร้าน (null = ไม่จำกัด) ใช้ตั้งแต่เฟส 8 */
+  storeProducts: number | null;
+  /** ใช้ธีมร้านได้ทุกแบบ (ฟรีใช้ได้เฉพาะธีมพื้นฐาน) */
+  storeAllThemes: boolean;
+  /** ซ่อนป้าย "สร้างร้านด้วย เก็บเงินง่าย" ท้ายร้านได้ */
+  storeHideBadge: boolean;
+  /** สถิติร้านแบบเต็ม (ฟรีเห็นแบบพื้นฐาน) เฟส 10 */
+  storeFullStats: boolean;
+  /** โปรแกรมแนะนำเพื่อน เฟส 11 */
+  storeReferrals: boolean;
+  /** ยอดเศษสตางค์เฉพาะออเดอร์ เฟส 9 */
+  storeUniqueSatang: boolean;
+  /** ส่งออกออเดอร์เป็น CSV เฟส 10 */
+  storeOrderCsv: boolean;
 }
 
 export interface PlanConfig {
@@ -39,6 +53,13 @@ export const PLANS: Record<PlanId, PlanConfig> = {
       customBranding: false,
       taxReport: false,
       autoReminders: false,
+      storeProducts: 3,
+      storeAllThemes: false,
+      storeHideBadge: false,
+      storeFullStats: false,
+      storeReferrals: false,
+      storeUniqueSatang: false,
+      storeOrderCsv: false,
     },
   },
   pro: {
@@ -53,6 +74,13 @@ export const PLANS: Record<PlanId, PlanConfig> = {
       customBranding: true,
       taxReport: true,
       autoReminders: true,
+      storeProducts: null,
+      storeAllThemes: true,
+      storeHideBadge: true,
+      storeFullStats: true,
+      storeReferrals: true,
+      storeUniqueSatang: true,
+      storeOrderCsv: true,
     },
   },
 };

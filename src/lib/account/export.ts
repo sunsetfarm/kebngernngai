@@ -12,7 +12,7 @@ export async function exportMyData(user: { id: string; email: string | null }) {
     if (error) throw new Error(`export ${table} failed`);
     return data ?? [];
   };
-  const [businesses, customers, documents, items, payments, templates, subscriptions, audit] = await Promise.all([
+  const [businesses, customers, documents, items, payments, templates, subscriptions, audit, stores, storeBlocks] = await Promise.all([
     q("businesses"),
     q("customers"),
     q("documents"),
@@ -21,6 +21,8 @@ export async function exportMyData(user: { id: string; email: string | null }) {
     q("item_templates"),
     q("subscriptions", "plan, status, billing_interval, payment_method, plan_expires_at, current_period_end, created_at"),
     q("audit_log", "actor_type, entity_type, entity_id, action, details, created_at"),
+    q("stores"),
+    q("store_blocks"),
   ]);
   return {
     exported_at: new Date().toISOString(),
@@ -34,5 +36,7 @@ export async function exportMyData(user: { id: string; email: string | null }) {
     item_templates: templates,
     subscription: subscriptions[0] ?? null,
     audit_log: audit,
+    store: stores[0] ?? null,
+    store_blocks: storeBlocks,
   };
 }
